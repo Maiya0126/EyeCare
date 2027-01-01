@@ -23,6 +23,7 @@
 - 关闭按钮最小化到系统托盘，托盘图标随状态变化（正常、免打扰、全部暂停）
 - 开机启动可选，写入HKCU Run项，启动时带 `--minimized`
 - 配置保存到 `%AppData%\EyeCareReminder\config.json`，写入采用临时文件加替换
+- 版本更新提醒：项目开源在 [Maiya0126/EyeCare](https://github.com/Maiya0126/EyeCare)。应用启动约5秒后自动检查一次 GitHub Release，之后每24小时检查一次；发现新版本时主窗口顶部显示更新提示条并弹出托盘气泡，同一版本只提醒一次。设置页“版本与更新”显示当前版本，点击“检查更新”可手动查询，有新版本时打开 Release 下载页，也可以随时点“前往下载”
 
 ## 界面
 
@@ -30,7 +31,7 @@
 
 ## 运行
 
-直接运行已发布的单文件程序 `dist\EyeCare.exe`。它是框架依赖单文件，体积约300KB，需要 .NET 8 Desktop Runtime（x64）；电脑没有安装时启动会弹出提示并提供“Download it now”下载入口，按提示安装运行时后再启动即可。
+直接运行已发布的单文件程序 `dist\EyeCare.exe`。当前版本1.0.0，它是框架依赖单文件，体积约318KB，需要 .NET 8 Desktop Runtime（x64）；电脑没有安装时启动会弹出提示并提供“Download it now”下载入口，按提示安装运行时后再启动即可。GitHub Release 页面：<https://github.com/Maiya0126/EyeCare/releases/latest>。
 
 ## 构建与测试
 
@@ -47,14 +48,14 @@ dotnet publish src\EyeCare\EyeCare.csproj -c Release -r win-x64 --self-contained
 
 ## 配置目录
 
-默认配置在 `%AppData%\EyeCareReminder\config.json`，每日记录与自动打卡数据单独保存在同目录的 `stats.json`，最多保留最近400天。设置环境变量 `EYECARE_DATA_DIR` 可以改变数据根目录（实际文件位于该目录下的 `EyeCareReminder\`），便于测试或保存多份配置。
+默认配置在 `%AppData%\EyeCareReminder\config.json`，每日记录与自动打卡数据单独保存在同目录的 `stats.json`，最多保留最近400天。配置里的 `LastNotifiedUpdateVersion` 记录已提醒过的更新版本，避免重复打扰。设置环境变量 `EYECARE_DATA_DIR` 可以改变数据根目录（实际文件位于该目录下的 `EyeCareReminder\`），便于测试或保存多份配置。
 
 ## 目录
 
 ```
-src\EyeCare.Core\        核心库（net8.0，无界面依赖）：模型、提醒引擎、免打扰、配置读写
+src\EyeCare.Core\        核心库（net8.0，无界面依赖）：模型、提醒引擎、免打扰、配置读写、版本更新检查
 src\EyeCare\             WPF 客户端（net8.0-windows）：窗口、视图模型、托盘、开机启动
-tests\EyeCare.Core.Tests\ 核心逻辑自断言测试（172项）
+tests\EyeCare.Core.Tests\ 核心逻辑自断言测试（187项）
 docs\开发记录.md          开发记录（Markdown）
 docs\开发记录.html        开发记录（网页版）
 dist\EyeCare.exe         发布产物（框架依赖单文件）

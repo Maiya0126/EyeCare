@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>健康提醒EyeCare开发记录</title>
+<style>
+  :root {
+    --accent: #0891B2;
+    --accent-dark: #0E7490;
+    --accent-soft: #DDF4FA;
+    --text: #12222E;
+    --text-2: #5A6B78;
+    --muted: #8A99A6;
+    --bg: #F4F7FA;
+    --card: #FFFFFF;
+    --border: #E3EAF0;
+    --track: #E4ECF2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.75 "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  }
+  .page { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+  header.hero {
+    background: linear-gradient(135deg, #0E7490 0%, #0891B2 60%, #22B3D0 100%);
+    color: #fff;
+    border-radius: 18px;
+    padding: 28px 30px 24px;
+    box-shadow: 0 10px 28px rgba(8, 145, 178, .25);
+  }
+  header.hero h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: .5px; }
+  header.hero p { margin: 0; opacity: .92; font-size: 14px; }
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .meta div {
+    background: rgba(255, 255, 255, .14);
+    border: 1px solid rgba(255, 255, 255, .22);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .meta b { display: block; font-weight: 600; opacity: .8; font-size: 12px; }
+  nav.toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin: 20px 0 8px;
+    columns: 2;
+    column-gap: 28px;
+    font-size: 14px;
+  }
+  nav.toc a { color: var(--accent-dark); text-decoration: none; display: block; padding: 2px 0; break-inside: avoid; }
+  nav.toc a:hover { text-decoration: underline; }
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px 18px;
+    margin-top: 18px;
+    box-shadow: 0 2px 10px rgba(11, 37, 53, .04);
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    color: var(--accent-dark);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2 .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-size: 14px;
+    font-weight: 700;
+    flex: none;
+  }
+  h3 { margin: 20px 0 8px; font-size: 16px; color: var(--text); }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0; padding-left: 22px; }
+  li { margin: 4px 0; }
+  code {
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 13px;
+    background: #F1F6F9;
+    border: 1px solid #E1EBF1;
+    border-radius: 5px;
+    padding: 1px 5px;
+    color: #0E5E77;
+  }
+  pre {
+    background: #0F2430;
+    color: #D7ECF3;
+    border-radius: 10px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font: 13px/1.65 Consolas, "Cascadia Mono", monospace;
+    margin: 10px 0;
+  }
+  pre code { background: transparent; border: 0; padding: 0; color: inherit; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 14px;
+    font-size: 13.5px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #F1F7FA; color: #23485A; font-weight: 600; white-space: nowrap; }
+  tr:nth-child(even) td { background: #FAFCFD; }
+  .tag {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tag.ok { background: #D9F7EC; color: #047857; }
+  .tag.no { background: #EEF2F5; color: #64748B; }
+  .tag.part { background: #FEF3C7; color: #92400E; }
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: #F0FAFD;
+    border-radius: 0 10px 10px 0;
+    padding: 10px 14px;
+    margin: 12px 0;
+    color: #23485A;
+    font-size: 14px;
+  }
+  .callout.warn { border-left-color: #D97706; background: #FFF8E8; color: #6B4A10; }
+  .colors { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+  .swatch {
+    width: 132px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 12px;
+    background: #fff;
+  }
+  .swatch .chip { height: 38px; }
+  .swatch .label { padding: 5px 8px; color: var(--text-2); }
+  .swatch .label b { display: block; color: var(--text); font-size: 12.5px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) {
+    nav.toc { columns: 1; }
+    .two-col { grid-template-columns: 1fr; }
+    section { padding: 18px 16px 14px; }
+  }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 26px; }
+  .state-run { color: #0E7490; font-weight: 600; }
+  .state-active { color: #047857; font-weight: 600; }
+  .state-paused { color: #92400E; font-weight: 600; }
+  .state-off { color: #64748B; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="hero">
+  <h1>健康提醒EyeCare开发记录</h1>
+  <p>20-20-20护眼、久坐、喝水三项提醒的Windows桌面托盘应用，从需求评估到MVP实测完成。</p>
+  <div class="meta">
+    <div><b>项目目录</b>D:\Tools\桌面提醒</div>
+    <div><b>记录日期</b>2027年01月01日</div>
+    <div><b>当前版本</b>0.1.0（MVP完成）</div>
+    <div><b>运行环境</b>Windows 10 x64（19041及以上）、Windows 11</div>
+    <div><b>技术栈</b>C#、.NET 8、WPF、WinForms NotifyIcon、System.Text.Json</div>
+    <div><b>发布产物</b>dist\EyeCare.exe（框架依赖单文件，245,828字节）</div>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#s1">1. 需求回顾</a>
+  <a href="#s2">2. 可行性结论</a>
+  <a href="#s3">3. 技术选型</a>
+  <a href="#s4">4. UI方案与skill评估</a>
+  <a href="#s5">5. 项目结构</a>
+  <a href="#s6">6. 架构设计</a>
+  <a href="#s7">7. 窗口与界面实现</a>
+  <a href="#s8">8. 配置持久化</a>
+  <a href="#s9">9. 验证记录</a>
+  <a href="#s10">10. 已知限制</a>
+  <a href="#s11">11. 后续迭代</a>
+  <a href="#s12">12. 默认假设</a>
+  <a href="#s13">13. 构建与发布命令</a>
+</nav>
+
+<section id="s1">
+  <h2><span class="num">1</span>需求回顾</h2>
+  <p>第一轮需求是评估并设计一个Windows桌面提醒应用，第二轮确定落地：在 <code>D:\Tools\桌面提醒</code> 成立项目，以Markdown和HTML两种形式写开发记录，并开始实现；免打扰时段必须纳入这一版。</p>
+  <ol>
+    <li><b>核心提醒</b>：20-20-20用眼原则（每20分钟提醒看20英尺外约20秒）、久坐提醒、喝水提醒；每项独立开关、间隔、持续时长、单独暂停与恢复；一键暂停或恢复全部；窗口显示倒计时与提醒信息；评估合适的提醒方式。</li>
+    <li><b>参数与状态</b>：间隔、持续时长可调且可保存；明确单项暂停与全局暂停的状态显示。</li>
+    <li><b>窗口与界面</b>：窗口可调整大小，不透明度0% 到100%，吸附屏幕边缘，界面简洁现代；从可用skill选择UI方案，没有合适skill就说明并给替代方案。</li>
+  </ol>
+</section>
+
+<section id="s2">
+  <h2><span class="num">2</span>可行性结论</h2>
+  <p>可以实现，没有需要外部服务或特殊权限的硬性障碍。全部功能都用Windows原生桌面技术完成：定时提醒用截止时间戳驱动，界面用WPF自绘，托盘用WinForms NotifyIcon，配置用本地JSON，开机启动写当前用户Run注册表项。MVP已在本机完成并通过测试，可直接运行 <code>dist\EyeCare.exe</code>。</p>
+</section>
+
+<section id="s3">
+  <h2><span class="num">3</span>技术选型</h2>
+  <h3>3.1系统原生与跨平台方案对比</h3>
+  <table>
+    <tr><th>方案</th><th>优点</th><th>代价</th><th>结论</th></tr>
+    <tr><td>C# + .NET 8 + WPF</td><td>Windows原生窗口能力完整：无边框、透明度、置顶、多显示器与DPI、托盘、注册表都直接可用；资源占用低；纯逻辑可拆成net8.0类库单独测试</td><td>只支持Windows；控件样式要自己写模板</td><td><span class="tag ok">采用</span></td></tr>
+    <tr><td>WinUI 3</td><td>Fluent外观现代</td><td>依赖Windows App SDK；透明窗口、托盘、置顶、吸附更绕；成熟度不如WPF</td><td><span class="tag no">不采用</span></td></tr>
+    <tr><td>Electron</td><td>前端生态丰富</td><td>安装包与内存占用大；托盘、透明、开机启动都要原生桥接</td><td><span class="tag no">不采用</span></td></tr>
+    <tr><td>Tauri 2</td><td>体积小</td><td>依赖WebView2；托盘与窗口特效依赖插件</td><td><span class="tag no">不采用</span></td></tr>
+    <tr><td>Avalonia</td><td>一套C# 代码跑Windows、macOS、Linux</td><td>非Windows平台的托盘、开机启动、吸附要分别实现</td><td><span class="tag part">跨平台备选</span></td></tr>
+  </table>
+  <div class="callout">目标就是Windows桌面提醒，优先原生体验，选择WPF。若以后需要macOS或Linux，可把 <code>EyeCare.Core</code> 原样复用到Avalonia客户端。</div>
+  <h3>3.2选型拆解</h3>
+  <ul>
+    <li>运行时与语言：.NET 8（LTS）加C#。本机安装了 .NET 8 Desktop Runtime 8.0.28，发布为框架依赖单文件，约240 KB。</li>
+    <li>界面：WPF，开启 <code>UseWPF</code> 与 <code>UseWindowsForms</code>（只有托盘用到WinForms），并用 <code>Using Remove</code> 去掉WinForms隐式using，避免 <code>MessageBox</code>、<code>Application</code> 等类型与WPF冲突。</li>
+    <li>托盘：WinForms <code>NotifyIcon</code>，图标用System.Drawing现场绘制并转成 <code>Icon</code>。</li>
+    <li>配置：<code>System.Text.Json</code>，先写 <code>.tmp</code> 再替换正式文件。</li>
+    <li>提示音：<code>System.Media.SystemSounds</code>，护眼用Asterisk、久坐用Exclamation、喝水用Beep，听声音能分辨。</li>
+    <li>开机启动：<code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code>，值名 <code>EyeCareReminder</code>，内容为 <code>"exe路径" --minimized</code>。</li>
+    <li>测试：不引第三方框架，用net8.0控制台程序做自断言，返回码0或1。</li>
+  </ul>
+</section>
+
+<section id="s4">
+  <h2><span class="num">4</span>UI方案与skill评估</h2>
+  <p>可用skill中没有Windows原生桌面组件库（没有WPF控件库或现成窗口模板）。取舍如下：</p>
+  <table>
+    <tr><th>skill</th><th>是否合适</th><th>说明</th></tr>
+    <tr><td>ui-ux-pro-max</td><td><span class="tag part">部分参考</span></td><td>用于定配色与风格方向，不产出XAML。方向：瑞士极简、Soft UI、深色OLED；主色 <code>#0891B2</code></td></tr>
+    <tr><td>frontend-tailwind-daisyui</td><td><span class="tag no">不适用</span></td><td>面向Tailwind与daisyUI，只能配合Tauri或Electron</td></tr>
+    <tr><td>prototype</td><td><span class="tag part">仅早期验证</span></td><td>可做HTML原型验证布局，本次直接写WPF界面</td></tr>
+    <tr><td>taste-skill及其他</td><td><span class="tag no">不适用</span></td><td>面向网页、落地页或游戏模组</td></tr>
+  </table>
+  <p><b>替代方案</b>：在WPF里自绘整套控件模板，统一放在 <code>src\EyeCare\Themes\Styles.xaml</code>。</p>
+  <div class="colors">
+    <div class="swatch"><div class="chip" style="background:#0891B2"></div><div class="label"><b>主色</b>#0891B2</div></div>
+    <div class="swatch"><div class="chip" style="background:#0E7490"></div><div class="label"><b>深主色</b>#0E7490</div></div>
+    <div class="swatch"><div class="chip" style="background:#DDF4FA"></div><div class="label"><b>浅主色底</b>#DDF4FA</div></div>
+    <div class="swatch"><div class="chip" style="background:#12222E"></div><div class="label"><b>正文</b>#12222E</div></div>
+    <div class="swatch"><div class="chip" style="background:#5A6B78"></div><div class="label"><b>次要文字</b>#5A6B78</div></div>
+    <div class="swatch"><div class="chip" style="background:#F4F7FA"></div><div class="label"><b>窗口底</b>#F4F7FA</div></div>
+    <div class="swatch"><div class="chip" style="background:#D97706"></div><div class="label"><b>久坐琥珀橙</b>#D97706</div></div>
+    <div class="swatch"><div class="chip" style="background:#059669"></div><div class="label"><b>喝水绿</b>#059669</div></div>
+  </div>
+  <ul>
+    <li>字体：<code>Segoe UI, Microsoft YaHei UI</code>；倒计时用 <code>Typography.NumeralAlignment="Tabular"</code> 等宽数字，避免跳动。</li>
+    <li>图标：三段手写24×24线性几何路径（眼睛、扶手椅、水滴）用 <code>Path</code> 描边渲染；标题栏与提示用Segoe MDL2 Assets字形。</li>
+    <li>自绘控件：主按钮、柔和按钮、文字按钮、步进按钮、标题栏按钮、开关、复选框、数字输入框、时间输入框、滑条、4px进度条。</li>
+    <li>浅色主调：提醒工具长时间挂在桌面，浅色更不抢视线，也不会像深色面板那样压暗工作区。</li>
+  </ul>
+</section>
+
+<section id="s5">
+  <h2><span class="num">5</span>项目结构</h2>
+<pre><code>D:\Tools\桌面提醒\
+  src\EyeCare.Core\                 核心库，net8.0，不引用任何界面程序集
+    Models\ReminderConfig.cs        提醒项配置、默认值、提醒ID常量
+    Models\AppSettings.cs           应用设置、窗口位置
+    Models\ReminderRuntime.cs       运行态、状态枚举
+    Services\ReminderEngine.cs      提醒引擎（纯逻辑）
+    Services\QuietHours.cs          免打扰时段判断
+    Services\SettingsService.cs     配置加载、校验、保存
+  src\EyeCare\                      WPF 客户端，net8.0-windows
+    App.xaml(.cs)                   单实例、启动参数、全局资源
+    app.manifest                    PerMonitorV2 DPI 感知
+    Themes\Styles.xaml              颜色与控件模板
+    Services\NativeMethods.cs       Win32：吸附、工作区、物理像素定位、图标释放
+    Services\TrayService.cs         托盘图标与菜单
+    Services\StartupService.cs      开机启动注册表项
+    Services\SoundService.cs        分项提示音
+    ViewModels\ObservableObject.cs  属性通知基类
+    ViewModels\ReminderVisuals.cs   图标与配色
+    ViewModels\ReminderCardViewModel.cs 单张卡片的展示与编辑逻辑
+    ViewModels\MainViewModel.cs     卡片集合
+    Views\MainWindow.xaml(.cs)      主窗口、设置面板、计时循环、浮窗管理
+    Views\ReminderWindow.xaml(.cs)  提醒浮窗
+    Assets\app.ico                  程序图标（32×32）
+  tests\EyeCare.Core.Tests\         控制台自断言测试（59项）
+  docs\开发记录.md                  开发记录（Markdown）
+  docs\开发记录.html                本页面
+  dist\EyeCare.exe                  发布产物（框架依赖单文件）
+  README.md</code></pre>
+</section>
+
+<section id="s6">
+  <h2><span class="num">6</span>架构设计</h2>
+  <h3>6.1分层</h3>
+  <ul>
+    <li>核心库 <code>EyeCare.Core</code> 只放不依赖界面的逻辑，命名空间为 <code>EyeCare.Models</code> 与 <code>EyeCare.Services</code>，可以直接写自动化测试。</li>
+    <li>客户端 <code>EyeCare</code> 负责展示、交互编排和系统集成。<code>MainWindow</code> 持有 <code>ReminderEngine</code>，每200毫秒触发一次 <code>Tick</code>，再把结果同步给卡片视图模型、横幅、页脚与托盘。</li>
+    <li>视图模型只做“展示什么”和“用户改了参数后通知引擎”的事，不直接碰窗口控件。</li>
+  </ul>
+
+  <h3>6.2计时与提醒引擎</h3>
+  <p>采用截止时间戳，不做累加计时：</p>
+  <ul>
+    <li><code>NextDueUtc</code>：下一次提醒到点的UTC时间。</li>
+    <li><code>ActiveUntilUtc</code>：当前提醒结束的UTC时间。</li>
+    <li><code>Tick(nowUtc)</code> 每200毫秒调用一次，只做比较：到期就进入提醒态，提醒态到时结束；不因为睡眠、休眠或程序卡顿而补发多次，机器睡眠跨过多个周期，醒来后最多触发一次。</li>
+    <li>间隔范围1到480分钟，持续时长5到120秒，超出范围在设置层被夹取。</li>
+    <li><code>Start</code> 时每项 <code>NextDueUtc = now + Interval</code>，程序启动后要等一个完整间隔才会首次提醒。</li>
+  </ul>
+  <p>提醒结束原因 <code>ReminderEndReason</code>：<code>Timeout</code>（自然结束，保留原周期）、<code>Completed</code>（点完成，保留原周期）、<code>Snoozed</code>（稍后5分钟，下一次改为5分钟后）、<code>Skipped</code>（点跳过，从头开始新周期）、<code>Paused</code>、<code>Disabled</code>、<code>QuietHours</code>（后三种会重置周期）。</p>
+
+  <h3>6.3状态与显示</h3>
+  <p>运行态字段：<code>IsPaused</code>、<code>IsActive</code>、<code>FrozenRemaining</code>、<code>SkippedInQuiet</code>、<code>State</code>。对外状态由 <code>GetState</code> 推导，优先级：关闭 &gt; 全局暂停 &gt; 单项暂停 &gt; 提醒中 &gt; 运行中。</p>
+  <table>
+    <tr><th>状态</th><th>卡片倒计时</th><th>标签</th><th>徽章</th><th>单项按钮</th><th>卡片外观</th><th>主按钮与其余位置</th></tr>
+    <tr><td class="state-run">运行中Running</td><td>剩余时间，深色</td><td>下次提醒</td><td>运行中（青底青字）</td><td>暂停，可用</td><td>正常</td><td>主按钮“全部暂停”；页脚显示最早一项的“下次提醒mm:ss”</td></tr>
+    <tr><td class="state-active">提醒中Active</td><td>剩余秒数，绿色</td><td>正在提醒</td><td>提醒中（绿底绿字）</td><td>暂停，可用</td><td>正常，进度条按持续时长走</td><td>主按钮“全部暂停”；同时弹出浮窗并响提示音</td></tr>
+    <tr><td class="state-paused">单项暂停Paused</td><td>冻结的剩余时间，琥珀色</td><td>已暂停</td><td>已暂停（琥珀底深橙字）</td><td>恢复，可用</td><td>卡片透明度0.72</td><td>主按钮“全部暂停”；进度条冻结</td></tr>
+    <tr><td class="state-off">已关闭Disabled</td><td><code>--:--</code>，浅灰</td><td>已关闭</td><td>已关闭（灰底灰字）</td><td>暂停，禁用</td><td>透明度0.55，开关关闭</td><td>主按钮“全部暂停”；不参与页脚计算</td></tr>
+    <tr><td class="state-paused">全局暂停GlobalPaused</td><td>冻结的剩余时间，灰色或琥珀色</td><td>全局暂停或已暂停</td><td>已暂停（灰色）</td><td>禁用（显示“暂停”或“已暂停”）</td><td>透明度0.72</td><td>顶部琥珀横幅“全部提醒已暂停”；主按钮变“恢复全部”带播放图标；页脚“全部暂停中”；托盘图标变灰底暂停符号</td></tr>
+    <tr><td class="state-run">免打扰生效（叠加态）</td><td>同运行中</td><td>下次提醒</td><td>运行中</td><td>暂停，可用</td><td>正常</td><td>顶部蓝灰横幅“免打扰时段15:00至16:00生效中，到点的提醒会被静默跳过”；页脚“免打扰中”；托盘图标变蓝灰月亮</td></tr>
+  </table>
+  <div class="callout">状态同时用文字、颜色、图标、按钮文案表达，不单靠颜色区分，照顾色觉障碍用户。</div>
+
+  <h3>6.4暂停与恢复语义</h3>
+  <ul>
+    <li><b>单项暂停 <code>PauseItem</code></b>：仅在启用、未全局暂停、未单项暂停时有效。若正处于提醒中，先结束本次提醒；把 <code>FrozenRemaining</code> 设为 <code>NextDueUtc - now</code>（不大于0时取完整间隔），倒计时冻结在剩余时间。</li>
+    <li><b>单项恢复 <code>ResumeItem</code></b>：<code>NextDueUtc = now + FrozenRemaining</code>，从剩余时间继续，不重置为完整间隔。</li>
+    <li><b>全局暂停 <code>PauseAll</code></b>：<code>GlobalPaused = true</code>，把每个“启用且未单项暂停”的项冻结并记入内部集合；已单项暂停的项保持不变。</li>
+    <li><b>全局恢复 <code>ResumeAll</code></b>：只把集合里的项按冻结剩余时间续上；单项暂停的项仍保持暂停，状态回到“已暂停”，按钮回到“恢复”。</li>
+    <li>全局暂停期间单项暂停按钮禁用，但每项的开关、间隔、持续时长仍可编辑；重新打开开关时按“下一次提醒 = 现在 + 间隔”处理，若仍处于全局暂停则同时冻结。</li>
+    <li>全局暂停、单项暂停、冻结剩余时间都不写入配置，重启后全部回到运行中。</li>
+  </ul>
+
+  <h3>6.5免打扰时段</h3>
+  <ul>
+    <li>配置项：<code>QuietHoursEnabled</code>、<code>QuietStart</code>、<code>QuietEnd</code>，格式 <code>HH:mm</code>，24小时制。</li>
+    <li>跨夜判断 <code>QuietHours.IsQuiet</code>：开始小于结束时按 <code>t &gt;= start且t &lt; end</code>，否则按 <code>t &gt;= start或t &lt; end</code>；起止相同视为不生效，非法格式视为不生效。</li>
+    <li>引擎行为：进入免打扰时若某项正在提醒，立刻以 <code>QuietHours</code> 原因结束并收起浮窗，周期从当前时刻重新计算；免打扰期间到点的项不弹窗、不响铃、不写入浮窗，<code>SkippedInQuiet</code> 加一，下一次提醒顺延一个完整间隔。</li>
+    <li>界面行为：设置面板用复选框启用，两个时间输入框即时校验，格式不对提示“时间格式应为HH:mm（24小时制），例如22:00”，起止相同提示“开始时间和结束时间不能相同”，非法输入不写入设置；离开设置面板时恢复为已保存的合法值。</li>
+    <li>显示：主界面顶部蓝灰横幅、页脚“免打扰中”、托盘图标换成月亮。免打扰对单项暂停、全局暂停没有影响，暂停状态优先。</li>
+  </ul>
+
+  <h3>6.6提醒方式评估与实现</h3>
+  <table>
+    <tr><th>方式</th><th>评估</th><th>本次实现</th></tr>
+    <tr><td>桌面浮窗</td><td>最醒目，不需要开通知权限，可带操作按钮</td><td>采用。宽380的无边框圆角白卡，置顶，不抢焦点（<code>ShowActivated=False</code>、<code>ShowInTaskbar=False</code>），放在主窗口所在显示器工作区的右上角，多个浮窗自上而下排列；显示图标、标题、副标题、剩余秒数倒计时、提示语，以及“完成”“稍后5分钟”“跳过”三个按钮；用Alt+F4等系统方式关闭时按“完成”处理</td></tr>
+    <tr><td>声音提示</td><td>不看屏幕也能察觉，成本低</td><td>采用。按提醒项播放不同系统提示音，可在设置里关闭</td></tr>
+    <tr><td>托盘通知气泡</td><td>容易被专注助手或系统通知设置拦截，不适合作为唯一提醒</td><td>只用于辅助提示：首次最小化到托盘时提示“护眼提醒仍在后台运行”，不透明度拖到0% 时提示如何从托盘恢复</td></tr>
+    <tr><td>托盘图标状态变化</td><td>不打扰，适合展示状态</td><td>采用。正常为青底眼睛，免打扰为蓝灰月亮，全部暂停为灰底暂停条；右键菜单有“显示主窗口”“暂停全部提醒/恢复全部提醒”“退出”，双击显示主窗口</td></tr>
+    <tr><td>全屏遮罩</td><td>强制打断，护眼效果最强，但会打断工作</td><td>不放入MVP，列为迭代项</td></tr>
+  </table>
+
+  <h3>6.7客户端运行流程</h3>
+  <ol>
+    <li><code>App.OnStartup</code> 创建命名互斥体 <code>EyeCareReminder_SingleInstance</code>，已有实例则弹窗提示“护眼提醒已经在运行，请在系统托盘查看。”并退出。</li>
+    <li>识别 <code>--minimized</code> 参数；加载配置；创建 <code>MainWindow</code> 并调用 <code>InitializeRuntime</code>：创建窗口句柄、检查是否越出显示器工作区、启动引擎、创建托盘、绑定托盘事件、开始计时。</li>
+    <li>非 <code>--minimized</code> 时 <code>Show</code> 主窗口。</li>
+    <li>200毫秒定时器：<code>engine.Tick(now)</code>，卡片 <code>Refresh(now)</code>，刷新横幅、主按钮、页脚、托盘状态（状态字符串变化时才更新托盘，避免每200毫秒刷一次）。</li>
+    <li>引擎 <code>ReminderRaised</code>：按设置播放提示音，创建并显示浮窗，刷新界面；<code>ReminderEnded</code>：关闭对应浮窗。</li>
+    <li>配置变更后600毫秒防抖保存；窗口移动、缩放经过同样防抖写入位置。</li>
+    <li>点击关闭按钮且开启“关闭时最小化到托盘”时隐藏窗口并保存位置；托盘“退出”或关闭该选项后点击关闭时，保存配置、关闭浮窗、释放托盘、调用 <code>Application.Shutdown()</code>。</li>
+  </ol>
+
+  <h3>6.8浮窗定位细节</h3>
+  <p>WPF的 <code>Left</code>、<code>Top</code> 是设备无关单位，而多显示器下各屏缩放可能不同，因此浮窗位置用Win32物理像素计算：</p>
+  <ul>
+    <li>用主窗口句柄调用 <code>MonitorFromWindow(MONITOR_DEFAULTTONEAREST)</code> 再 <code>GetMonitorInfo</code> 取最近显示器的工作区。</li>
+    <li>依次取每个浮窗的 <code>GetWindowRect</code>，用 <code>SetWindowPos</code> 把窗口移到工作区右上角（右边距24像素，顶边距24像素），下一个浮窗按上一个的高度加6像素往下叠放，不抢焦点也不改Z序。</li>
+    <li>浮窗自身 <code>Topmost=True</code>，保持置顶。</li>
+  </ul>
+</section>
+
+<section id="s7">
+  <h2><span class="num">7</span>窗口与界面实现</h2>
+  <ul>
+    <li><b>主窗口</b>：<code>WindowStyle=None</code> 加 <code>WindowChrome</code>，<code>CaptionHeight=0</code>，<code>ResizeBorderThickness=6</code>；标题栏自绘（左侧圆角方块眼睛图标与标题，右侧设置、最小化、关闭三个34×30按钮）。标题栏空白处按下拖动，拖动结束后按需吸附。</li>
+    <li><b>尺寸与位置</b>：默认400×640，最小340×480（允许记忆范围宽340到900、高480到1200）。首次运行放在主屏工作区右下角，离边24像素；上次位置越出显示器时由 <code>EnsureVisible</code> 拉回最近工作区右下角。最大化状态不覆盖记忆位置；最小化或隐藏时用 <code>RestoreBounds</code> 记录。</li>
+    <li><b>主面板</b>：顶部是全局暂停和免打扰两条横幅；中间是可滚动的三张提醒卡片；底部左侧为“全部暂停/恢复全部”主按钮，右侧为页脚信息（下次提醒时间、全部暂停中、免打扰中、没有待触发的提醒）。</li>
+    <li><b>卡片</b>：第一行图标、名称、提示语、开关；第二行30px大号倒计时、倒计时标签、状态徽章、单项暂停按钮；第三行4px进度条，颜色跟随该项主色。卡片带轻投影，随状态改变透明度。</li>
+    <li><b>设置面板</b>：点击齿轮在同一个窗口内切换（标题变为“设置”），包含返回按钮、“提醒项”卡片（每项两组步进器：间隔 − 数值 + 分钟、持续 − 数值 + 秒，步长5，数值框也可直接输入）、免打扰时段、窗口与外观（不透明度滑条0到100加百分比文字、窗口始终置顶、拖动结束后吸附到屏幕边缘、点击关闭按钮时最小化到托盘）、系统（提醒时播放提示音、开机自动启动）、配置文件路径。内容放在可滚动区域，默认高度下可完整滚到底。</li>
+    <li><b>不透明度</b>：<code>Window.Opacity</code> 绑定滑条，步长1%；显示为0% 时窗口完全不可见，首次拖到0% 会弹托盘气泡提示，之后点击托盘的“显示主窗口”或双击托盘图标时，若当前不透明度低于20% 会自动恢复为90% 并刷新滑条。</li>
+    <li><b>吸附</b>：拖动结束后，用 <code>VisualTreeHelper.GetDpi</code> 取缩放比，把16 DIP的阈值换算成物理像素，调用 <code>SnapToEdges</code>：窗口左或右边与工作区边缘距离在阈值内就贴边，上或下同理，可同时贴两条边。</li>
+    <li><b>多显示器与DPI</b>：<code>app.manifest</code> 声明PerMonitorV2；吸附、浮窗定位都基于窗口所在显示器的工作区；窗口位置记忆为WPF设备无关坐标，跨不同缩放显示器时由 <code>EnsureVisible</code> 兜底。</li>
+    <li><b>单实例</b>：互斥体保证只运行一个实例。</li>
+  </ul>
+</section>
+
+<section id="s8">
+  <h2><span class="num">8</span>配置持久化</h2>
+  <p>文件路径：<code>%AppData%\EyeCareReminder\config.json</code>。设置环境变量 <code>EYECARE_DATA_DIR</code> 后改为 <code>&lt;该目录&gt;\EyeCareReminder\config.json</code>，用于测试或多份配置。</p>
+  <table>
+    <tr><th>字段</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+    <tr><td>SchemaVersion</td><td>int</td><td>1</td><td>配置结构版本</td></tr>
+    <tr><td>Reminders</td><td>数组</td><td>三项默认</td><td>每项含Id、Name、Hint、IntervalMinutes、DurationSeconds、Enabled</td></tr>
+    <tr><td>Window</td><td>对象</td><td>400×640</td><td>HasPosition、Left、Top、Width、Height</td></tr>
+    <tr><td>Opacity</td><td>double</td><td>0.96</td><td>窗口不透明度，夹取到0到1</td></tr>
+    <tr><td>Topmost</td><td>bool</td><td>true</td><td>窗口置顶</td></tr>
+    <tr><td>SnapToEdges</td><td>bool</td><td>true</td><td>拖动后吸附</td></tr>
+    <tr><td>MinimizeToTrayOnClose</td><td>bool</td><td>true</td><td>关闭按钮改为最小化到托盘</td></tr>
+    <tr><td>StartWithWindows</td><td>bool</td><td>false</td><td>记录开机启动状态，界面以注册表实际值为准</td></tr>
+    <tr><td>SoundEnabled</td><td>bool</td><td>true</td><td>提示音</td></tr>
+    <tr><td>QuietHoursEnabled</td><td>bool</td><td>false</td><td>启用免打扰</td></tr>
+    <tr><td>QuietStart / QuietEnd</td><td>string</td><td>22:00 / 08:00</td><td>免打扰起止</td></tr>
+  </table>
+  <h3>默认提醒项</h3>
+  <table>
+    <tr><th>Id</th><th>名称</th><th>提示语</th><th>间隔</th><th>持续</th></tr>
+    <tr><td>eyecare</td><td>20-20-20护眼</td><td>看向6米（20英尺）外的远处，让眼睛放松20秒</td><td>20分钟</td><td>20秒</td></tr>
+    <tr><td>sedentary</td><td>久坐提醒</td><td>起身走动一下，活动活动肩颈和腰背</td><td>45分钟</td><td>30秒</td></tr>
+    <tr><td>water</td><td>喝水提醒</td><td>喝几口水，给身体补补水</td><td>60分钟</td><td>15秒</td></tr>
+  </table>
+  <h3>读取与校验</h3>
+  <ul>
+    <li>文件不存在、解析失败或为null时使用默认值，不阻塞启动。</li>
+    <li>不透明度夹取到0到1；窗口宽夹取到340到900，高夹取到480到1200。</li>
+    <li>提醒列表为空、缺项或有多余项时，按护眼、久坐、喝水固定顺序补齐与剔除；Name、Hint为空则回退默认文案；间隔与持续时长超出范围则夹取。</li>
+    <li>免打扰时间非法时回退为22:00与08:00；起止相同则调整结束时间。</li>
+    <li>保存时先写 <code>config.json.tmp</code>，再覆盖替换正式文件；异常静默，不打断使用。</li>
+  </ul>
+</section>
+
+<section id="s9">
+  <h2><span class="num">9</span>验证记录</h2>
+  <h3>9.1核心逻辑自动测试</h3>
+  <pre><code>dotnet run --project "D:\Tools\桌面提醒\tests\EyeCare.Core.Tests\EyeCare.Core.Tests.csproj" -c Release</code></pre>
+  <p>结果：<b>通过 59 项，失败 0</b>。覆盖范围：</p>
+  <ul>
+    <li>默认三项参数、首次触发时间与持续时长、提醒结束后重新排期。</li>
+    <li>长时间无心跳（模拟睡眠）后只触发一次，不补发。</li>
+    <li>单项暂停冻结、恢复从剩余继续；暂停期间倒计时不变。</li>
+    <li>全局暂停冻结全部、恢复后保留单项暂停；全局暂停期间单项暂停被拒绝。</li>
+    <li>免打扰：跨夜时段判断、时段内到点跳过并重新排期、进入免打扰时结束当前提醒、起止相同不生效、非法格式不生效。</li>
+    <li>完成、稍后 5 分钟、跳过三种操作的周期差异。</li>
+    <li>关闭与重新开启提醒、修改间隔、全局暂停期间开关项与修改间隔。</li>
+    <li>配置的序列化、反序列化、损坏回退、越界夹取、缺项补齐与顺序固定。</li>
+  </ul>
+
+  <h3>9.2 构建</h3>
+  <pre><code>dotnet build src\EyeCare\EyeCare.csproj -c Release</code></pre>
+  <p>0 个错误，0 个警告。</p>
+
+  <h3>9.3 界面实测</h3>
+  <p>在 Windows 10 桌面环境用真实进程运行并截图核对（测试用配置目录经 <code>EYECARE_DATA_DIR</code> 指向临时目录，不污染用户配置）。</p>
+  <table>
+    <tr><th>项目</th><th>操作</th><th>结果</th></tr>
+    <tr><td>主界面</td><td>启动程序</td><td>无边框窗口出现在工作区右下角，400×640，三张卡片显示 19:55、44:55、59:55 等倒计时，状态徽章“运行中”，底部“全部暂停”，页脚“下次提醒 19:55”</td></tr>
+    <tr><td>设置面板</td><td>点击齿轮</td><td>标题变“设置”，三张设置卡片、步进器、免打扰开关与时间框正常显示；向下滚动可见不透明度滑条、置顶、吸附、关闭最小化、提示音、开机启动、配置路径，最底部完整可见</td></tr>
+    <tr><td>到点浮窗</td><td>把护眼间隔设为 1 分钟，等待触发</td><td>浮窗出现在屏幕右上角（物理坐标 2156,24，380×199），置顶显示在白卡上：眼睛图标、标题“20-20-20 护眼”、副标题、倒计时 00:20、提示语与三个按钮；测试时关闭提示音</td></tr>
+    <tr><td>完成</td><td>点击浮窗“完成”</td><td>浮窗消失，浮窗计数归零；主界面护眼卡片显示 00:53、状态“运行中”，进入下一周期</td></tr>
+    <tr><td>全局暂停</td><td>点击“全部暂停”</td><td>顶部出现琥珀横幅“全部提醒已暂停”，护眼卡片倒计时灰色冻结（00:10），标签“全局暂停”，徽章“已暂停”，单项按钮禁用；主按钮变“恢复全部”带播放图标；页脚“全部暂停中”；关闭的两项卡片变灰</td></tr>
+    <tr><td>全局恢复</td><td>再次点击主按钮</td><td>卡片恢复运行，冻结剩余时间续上；全局暂停不持久化</td></tr>
+    <tr><td>单项暂停</td><td>点击护眼卡片“暂停”</td><td>卡片倒计时变琥珀色（00:09），标签“已暂停”，徽章“已暂停”，按钮变“恢复”，卡片降透明；页脚“没有待触发的提醒”；其他项不受影响</td></tr>
+    <tr><td>单项恢复</td><td>再点“恢复”</td><td>从冻结的剩余秒数继续</td></tr>
+    <tr><td>免打扰</td><td>配置 15:00 到 16:00，打开开关</td><td>配置立即保存 <code>QuietHoursEnabled=true</code>；主界面顶部出现蓝灰横幅与文案，页脚“免打扰中”；等待一个完整周期（1 分钟），没有出现浮窗，倒计时回到 00:54 重新计时，浮窗数量为 0</td></tr>
+    <tr><td>步进器与保存</td><td>设置里点护眼的间隔“+”</td><td>1.4 秒后 <code>config.json</code> 中 <code>IntervalMinutes</code> 由 1 变为 6；再点“−”回到 1 并保存</td></tr>
+    <tr><td>卡片开关与保存</td><td>用 UI 自动化切换护眼开关</td><td>关闭后配置 <code>Enabled=false</code>，重新打开后 <code>Enabled=true</code></td></tr>
+    <tr><td>边缘吸附</td><td>按住标题栏把窗口拖到工作区左边 8 像素处松手</td><td>窗口左边缘吸附到 0，顶边 300；约 1 秒后配置写入 <code>Left=0, Top=300</code></td></tr>
+    <tr><td>关闭到托盘</td><td>点击关闭按钮</td><td>主窗口隐藏（IsWindowVisible 为 false），进程继续运行，配置已保存位置</td></tr>
+    <tr><td>发布产物</td><td><code>dist\EyeCare.exe</code> 正常启动与 <code>--minimized</code> 启动</td><td>均存活；正常启动有主窗口句柄，<code>--minimized</code> 无可见主窗口且进程常驻</td></tr>
+  </table>
+  <div class="callout warn">托盘图标双击或右键恢复窗口、托盘菜单“退出”未做自动化点击验证（托盘区域在本机 UI 自动化树中没有可直接枚举的按钮），这部分是标准 NotifyIcon 事件转发到与界面按钮相同的处理方法，代码路径已人工审阅。</div>
+
+  <h3>9.4 开发中定位并修复的问题</h3>
+  <ol>
+    <li><b>启动崩溃</b>：<code>ProgressBar.Value</code> 默认双向绑定，绑定到只读的 <code>Progress</code> 属性时抛出 <code>XamlParseException</code>（无法对只读属性进行 TwoWay 或 OneWayToSource 绑定）。改为 <code>Mode=OneWay</code> 后正常。</li>
+    <li><b>复选框对辅助技术不敏感</b>：设置面板的复选框原先只挂 <code>Click</code>，用 UI 自动化的 <code>TogglePattern</code> 切换时界面状态会变但配置不变。改为同时挂 <code>Checked</code> 与 <code>Unchecked</code> 事件后，鼠标、键盘、屏幕阅读器、自动化调用都能触发保存。</li>
+    <li><b>免打扰横幅文字被截</b>：横幅内层是水平 <code>StackPanel</code>，子元素获得无限宽度，<code>TextWrapping</code> 不生效，结尾几个字被裁掉。改为两列 <code>Grid</code>（图标 Auto，文本占满剩余宽度）并精简文案后可正常换行。</li>
+    <li><b>编译警告 WFAC010</b>：混用 WPF 与 WinForms 时分析器建议移除 manifest 中的 DPI 设置改用 API。WPF 的 DPI 感知仍由 manifest 声明，因此工程里 <code>NoWarn WFAC010</code>。</li>
+    <li><b>测试隔离</b>：为了测试时不碰用户的真实配置，<code>SettingsService.DirectoryPath</code> 支持读取环境变量 <code>EYECARE_DATA_DIR</code> 重定向，默认行为不变。</li>
+  </ol>
+</section>
+
+<section id="s10">
+  <h2><span class="num">10</span>已知限制</h2>
+  <ul>
+    <li>托盘恢复主窗口、托盘右键菜单三项未做自动化实测，逻辑简单。</li>
+    <li>全屏护眼遮罩、跟随系统专注助手或勿扰模式、深色主题、自定义提醒项、统计打卡尚未实现。</li>
+    <li>发布产物为框架依赖单文件，目标机器需要安装 .NET 8 Desktop Runtime；不装运行时的机器需改为自包含发布（体积约 150 MB）。</li>
+    <li>程序图标是脚本生成的 32×32 单尺寸 ICO，高 DPI 下任务栏图标是缩放结果，清晰度一般。</li>
+    <li>免打扰时间通过文本框输入 <code>HH:mm</code>，没有做时间选择器。</li>
+    <li>窗口位置在不同缩放比例显示器之间移动时，记录的是 WPF 设备无关坐标，还原位置可能偏离几像素，<code>EnsureVisible</code> 只负责把完全离屏的窗口拉回来。</li>
+    <li>开机启动通过 <code>Environment.ProcessPath</code> 取当前可执行文件路径；如果从 <code>dotnet run</code> 启动后勾选，写入的是构建输出目录的路径，建议用 <code>dist\EyeCare.exe</code> 运行。</li>
+  </ul>
+</section>
+
+<section id="s11">
+  <h2><span class="num">11</span>后续迭代</h2>
+  <table>
+    <tr><th>优先级</th><th>功能</th><th>说明</th></tr>
+    <tr><td>P1</td><td>全屏护眼遮罩</td><td>可选开关，触发时全屏半透明渐变遮罩加 20 秒倒计时，Esc 或点击可提前结束，多显示器时每屏一个</td></tr>
+    <tr><td>P1</td><td>托盘自动化验证与菜单增强</td><td>对托盘双击、右键菜单做人工验收清单；菜单加“立即触发一项”“下一项提醒时间”</td></tr>
+    <tr><td>P1</td><td>自包含发布与安装</td><td>增加自包含单文件发布配置；用 Inno Setup 或 MSIX 打包，创建桌面与开始菜单快捷方式，替换多尺寸图标</td></tr>
+    <tr><td>P2</td><td>跟随系统勿扰</td><td>调用 <code>SHQueryUserNotificationState</code> 检测专注助手、演示、全屏等状态，与免打扰时段叠加</td></tr>
+    <tr><td>P2</td><td>自定义提醒项</td><td>允许新增、删除、改名、改提示语、挑图标与颜色，保存到配置并参与提醒引擎</td></tr>
+    <tr><td>P2</td><td>按星期设置免打扰</td><td>工作日与周末使用不同时段，或支持多个时段</td></tr>
+    <tr><td>P2</td><td>深色主题</td><td>跟随系统深浅色切换，配色切换为深色底、高对比文字</td></tr>
+    <tr><td>P2</td><td>可访问性完善</td><td>为自绘按钮补 <code>AutomationProperties.Name</code>，保留键盘焦点可见样式，支持高对比度，浮窗可用键盘 Tab 与回车操作</td></tr>
+    <tr><td>P2</td><td>多显示器位置</td><td>记录窗口所在显示器标识，还原时检查该显示器是否仍在，消失则回到主屏</td></tr>
+    <tr><td>P3</td><td>统计与打卡</td><td>记录每日提醒完成次数、连续达标天数，仅本地保存</td></tr>
+    <tr><td>P3</td><td>便携模式</td><td>配置放在程序同目录，便于 U 盘携带</td></tr>
+  </table>
+</section>
+
+<section id="s12">
+  <h2><span class="num">12</span>默认假设</h2>
+  <ul>
+    <li>操作系统：Windows 10 21H2 及以上或 Windows 11，x64。</li>
+    <li>界面语言：简体中文。</li>
+    <li>窗口置顶默认开，鼠标穿透不做（会影响浮窗操作）。</li>
+    <li>关闭按钮默认最小化到托盘；开机启动默认关，可在设置中开启。</li>
+    <li>提示音默认开；护眼不强制阻断工作，全屏遮罩留给用户自行启用（迭代项）。</li>
+    <li>暂停状态不跨重启保留。</li>
+    <li>免打扰时段默认关，起止默认 22:00 到 08:00。</li>
+    <li>设置环境变量 <code>EYECARE_DATA_DIR</code> 仅用于测试或多份配置，普通用户不需要设置。</li>
+  </ul>
+</section>
+
+<section id="s13">
+  <h2><span class="num">13</span>构建与发布命令</h2>
+<pre><code>:: 构建客户端（同时构建核心库）
+dotnet build "D:\Tools\桌面提醒\src\EyeCare\EyeCare.csproj" -c Release
+
+:: 运行核心逻辑测试
+dotnet run --project "D:\Tools\桌面提醒\tests\EyeCare.Core.Tests\EyeCare.Core.Tests.csproj" -c Release
+
+:: 发布框架依赖单文件
+dotnet publish "D:\Tools\桌面提醒\src\EyeCare\EyeCare.csproj" -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -o "D:\Tools\桌面提醒\dist"</code></pre>
+</section>
+
+<section id="s14">
+  <h2><span class="num">14</span>第二轮界面改版与反馈修复（2027年01月01日）</h2>
+  <p>应用显示名改为“健康提醒”，窗口标题、托盘文字、气泡与单实例提示同步更新；内部项目名、程序集名、配置目录与注册表项保持不变，避免影响已有配置与开机启动项。</p>
+  <p>界面改为iOS风格：窗口底色<code>#F2F2F7</code>，白色圆角卡片，系统蓝<code>#007AFF</code>主按钮与开关；提醒项配色更新为护眼蓝<code>#007AFF</code>、久坐橙<code>#FF9500</code>、喝水绿<code>#34C759</code>；标题栏按钮改为圆形，设置项开关改为左文字右开关；右上角浮窗改为圆角24白卡与胶囊按钮。</p>
+  <ul>
+    <li>窗口外框改为圆角18，使用<code>AllowsTransparency</code>透明窗口配合圆角边框，保留系统边缘缩放，WM_NCHITTEST在右边缘、下边缘、右下角分别返回HTRIGHT、HTBOTTOM、HTBOTTOMRIGHT。</li>
+    <li>不透明度调到0%时窗口完全透明，不再显示黑色方块；恢复到可见状态仍走托盘“显示主窗口”，并把不透明度自动回调到90%。</li>
+    <li>边缘吸附改由WM_EXITSIZEMOVE窗口消息与DragMove返回两个时机触发，在任意窗口移动或缩放结束后执行SnapToEdges，等一次消息循环后再保存窗口位置；吸附阈值从16像素放宽到28像素。测试中左、右、下、上四个边缘在距边缘10到14像素处松手均吸附到位并写入配置，距边缘40像素时保持原位。</li>
+    <li>测试脚本、测试配置与截图统一放在项目<code>temp\</code>目录，不写入C盘用户Temp。</li>
+  </ul>
+  <p>验证：Release构建0个警告0个错误，核心逻辑59项测试全部通过；主界面、设置面板、浮窗、全局暂停、单项暂停、不透明度0%与四边吸附均已实机截图或自动化检查。</p>
+</section>
+
+<section id="s15">
+  <h2><span class="num">15</span>自定义倒计时（2027年01月01日）</h2>
+  <p>主界面新增“自定义倒计时”分区，位于三项定时提醒下方，列表随主面板一起滚动。可以添加任意多个倒计时，每个倒计时有自己的标题、内容与时长，卡片显示标题、内容、实时剩余时间、状态徽章与进度条，提供开始、暂停、继续、重新开始、重置、编辑和删除按钮。没有倒计时时显示空状态提示。</p>
+  <p>新建与编辑使用圆角模态弹窗：标题必填，最多40个字；内容可选，最多200个字；时长按小时、分钟、秒三格填写，范围1秒到24小时。保存前校验空标题、非数字、超范围与总时长，出错时在弹窗内提示并把焦点放回对应输入框。编辑保存后该倒计时回到待开始状态，避免运行中的旧时长与新配置不一致。</p>
+  <ul>
+    <li>核心库新增 <code>CustomCountdownConfig</code>、<code>CountdownRuntime</code> 与 <code>CountdownEngine</code>。配置模型放在 <code>AppSettings.CustomCountdowns</code>，只持久化标题、内容、时长与编号，运行状态不落盘，重启后全部回到待开始。</li>
+    <li>配置校验会剔除空条目、补齐空标题、裁剪超长标题与内容、把时长夹取到1秒到86400秒，并为空编号或重复编号重新生成唯一编号。</li>
+    <li>倒计时状态分为待开始、进行中、已暂停、全局暂停与已结束。到点只触发一次提示事件；结束后可重新开始并恢复完整时长；暂停时冻结剩余时间，继续时从冻结值继续。</li>
+    <li>全局暂停按钮与托盘菜单同时暂停提醒和倒计时。全局暂停期间倒计时不能单独开始或继续；恢复后运行中的倒计时从冻结剩余继续。全局暂停前已经单项暂停的倒计时保持暂停，需要在全局恢复后手动继续。</li>
+    <li>倒计时到点时按提示音总开关播放系统提示音，并在右上角弹出新的置顶提示窗，显示自定义标题、内容和00:00，点“知道了”关闭；多个浮窗依次向下排列。</li>
+    <li>免打扰时段内到点的倒计时静默标记为已结束，不弹窗也不响铃；时段内启动的倒计时到点同样静默结束。主界面免打扰横幅与设置面板说明同步补充了这条规则。</li>
+    <li>主界面底部“下次提醒”同时考虑下一次提醒与正在运行的倒计时，取更近的时间。</li>
+  </ul>
+  <p>验证：Release构建0个警告0个错误，核心逻辑测试从59项增至96项并全部通过。新增测试覆盖添加多个倒计时、标题与内容裁剪、删除、开始与到点、重复触发防护、重新开始、暂停与继续、重置、编辑、全局暂停与恢复、免打扰静默结束、配置校验。实机通过UI自动化验证了新建弹窗填写并保存、编辑弹窗回填并保存、配置落盘、开始倒计时、到点弹出置顶提示窗、点“知道了”关闭，并截图检查了主界面列表、新建弹窗与结束浮窗的排版。</p>
+</section>
+
+<section id="s16">
+  <h2><span class="num">16</span>拖动排序与单文件发布引导（2027年01月01日）</h2>
+  <p>主界面的三项定时提醒和自定义倒计时卡片都加上了拖动把手。按住卡片上的六点把手上下拖动，经过其他卡片时会在上半部或下半部显示蓝色插入线，松手后按落点插入到目标卡片前面或后面。提醒区与倒计时区各自独立排序，不会互拖，顺序会写入配置并在重启后保持。</p>
+  <ul>
+    <li>配置校验不再把提醒强制恢复为护眼、久坐、喝水的默认顺序，而是保留配置里的提醒顺序；未知编号和重复条目会被剔除，缺失的默认提醒补到末尾。倒计时顺序沿用配置列表顺序。</li>
+    <li><code>ReminderEngine</code> 和 <code>CountdownEngine</code> 新增 <code>Move</code> 方法，会夹取越界索引、忽略非法或原位移动，移动后同步写回配置模型里的提醒列表与倒计时列表。</li>
+    <li>主窗口拖动使用独立的数据格式区分提醒与倒计时，按系统拖动阈值启动 <code>DragDrop.DoDragDrop</code>，在目标卡片的 <code>DragOver</code>、<code>DragLeave</code>、<code>Drop</code> 事件里判断插入位置、显示或清除指示线并完成排序，随后按原有延时保存机制落盘。</li>
+    <li>拖动把手带提示文字和自动化名称，鼠标悬停显示移动光标，提醒卡片与倒计时卡片的把手分别命名为“拖动提醒排序”和“拖动倒计时排序”。</li>
+  </ul>
+  <p>单文件发布继续保持小体积的框架依赖方式，不改为自包含大包。电脑没有安装 .NET 8 Desktop Runtime 时，单文件启动会弹出系统提示“You must install .NET Desktop Runtime to run this application.”并提供“Download it now”下载入口，同时保留“查看详细信息”和关闭按钮，用户可以按提示下载安装运行时。</p>
+  <p>验证：Release构建0个警告0个错误，核心逻辑测试从96项增至105项并全部通过。新增测试覆盖提醒移动与倒计时移动、顺序同步到配置、越界索引夹取、非法移动以及重复加载后的顺序保持。实机通过自动化鼠标拖动验证：喝水提醒从第三位拖到第一位后，界面与配置顺序均为 water、eyecare、sedentary；倒计时丙从第三位拖到第一位后，界面与配置顺序均为 cd-test-c、cd-test-a、cd-test-b；重启程序后两区顺序保持。发布产物为框架依赖单文件 <code>dist\EyeCare.exe</code>，大小280644字节，正常启动并显示“健康提醒”；在隔离运行目录下模拟缺少运行时时确认会弹出下载引导提示。</p>
+</section>
+
+<section id="s17">
+  <h2><span class="num">17</span>贴边隐藏（2027年01月01日）</h2>
+  <p>窗口吸附到屏幕左、右、上、下四边后，静止约0.9秒会自动滑出屏幕，只在屏幕边缘保留一条8像素宽的蓝色细条。鼠标移到细条上时窗口立即重新展开，鼠标离开窗口约0.9秒后再次收起。设置面板“窗口与外观”新增“吸附后贴边隐藏”开关，默认开启，关闭后只保留普通边缘吸附，不再自动隐藏。拖动标题栏、缩放窗口、拖动卡片排序、打开设置或模态弹窗时不会误收起；从托盘重新显示窗口或退出程序时会先恢复窗口并停止隐藏计时。</p>
+  <ul>
+    <li>配置模型新增 <code>EdgeHideEnabled</code>，默认值为 true，旧配置缺少该字段时按开启处理；配置校验会保留关闭状态，不会强制改回开启。</li>
+    <li>原生方法新增 <code>DockEdge</code> 枚举，<code>SnapToEdges</code> 返回命中的吸附边，角落同时命中时左右优先。<code>HideToEdge</code> 按隐藏前记录的工作区计算移出坐标并调用 <code>SetWindowPos</code>，随后用 <code>SetWindowRgn</code> 把窗口可见区域裁成边缘细条；<code>RestoreFromEdge</code> 按记录的工作区移回对应吸附位置并清除裁剪。这样在双屏共享边隐藏时，滑出部分不会在相邻屏幕中露出来。</li>
+    <li>隐藏前记录当前可见窗口坐标与工作区，收起与展开过程中始终保存展开状态的窗口位置，配置文件里不会写入负坐标或移出屏幕后的坐标。</li>
+    <li>隐藏后启动70毫秒轮询，通过鼠标位置与记录工作区的交集判断是否命中细条，命中后立即恢复窗口，不依赖分层窗口的鼠标移入事件，避免边缘细条漏触发。</li>
+    <li>边缘蓝条贯穿整个窗口高度或宽度，位于窗口留在屏幕内的那一侧，长度方向两端各留18像素边距，显示与隐藏使用同一套细条尺寸。</li>
+    <li>设置页打开、标题栏拖动与缩放、卡片拖动候选、模态弹窗或可见子窗口存在时，隐藏计时会跳过；关闭贴边隐藏开关、取消边缘吸附、最小化到托盘和退出程序时都会停止隐藏与轮询计时。</li>
+  </ul>
+  <p>验证：Release构建0个警告0个错误，核心逻辑测试从105项增至107项并全部通过，新增断言覆盖默认开启与配置关闭状态保留。实机自动化拖动验证右、左、上、下四边：右侧吸附到 L=2160 后隐藏为 L=2552，移入细条恢复到 L=2160；左侧隐藏为 L=-392、可见到 R=8，展开回 L=0；顶部隐藏为 T=-632、可见到 B=8，展开回 T=0；底部隐藏为 T=1402，展开回 T=770，保存的窗口位置为展开坐标。设置面板开关通过自动化验证：关闭后吸附不隐藏且配置为 false，重新开启后自动隐藏并可移入展开，配置恢复 true。截图确认四边蓝条位置、贯穿长度与圆角边距。发布产物为框架依赖单文件 <code>dist\EyeCare.exe</code>，大小288836字节，发布后再次通过四边隐藏与展开自动化验证。</p>
+</section>
+
+<section id="s18">
+  <h2><span class="num">18</span>今日记录与自动打卡（2027年01月01日）</h2>
+  <p>主界面底部新增“今日记录”白色圆角卡片，位于自定义倒计时列表下方。卡片顶部显示今日打卡进度与状态徽章，中间四列分别显示护眼、久坐、喝水当天完成次数与倒计时到点次数，底部显示连续达标天数。打卡做成自动完成，不另加手动打卡按钮：当天已开启的定时提醒项都至少完成一次，当天即自动打卡，徽章变为绿色“今日已打卡”，副标题显示“今日任务全部完成”。</p>
+  <ul>
+    <li>护眼、久坐、喝水三项分别累计当天次数；自定义倒计时到点后单独累计，只展示次数，不参与提醒达标判断。</li>
+    <li>只有自然走完持续时间或点击“完成”才计入一次；点击“稍后5分钟”时先不计，稍后真正完成后计一次；跳过、暂停、关闭提醒和免打扰时段静默跳过都不计。</li>
+    <li>当天达标要求按已开启的定时提醒项确定，并在主界面刷新时同步；全部提醒都关闭时要求为空，不显示已打卡，连续天数也中断。</li>
+    <li>连续达标天数从今天往前数：今天已达标则包含今天，今天尚未达标则从昨天往前数，保留此前已经积累的连续天数；中间缺一天即中断。日期按本地日期归日，跨零点自动切换到新的一天。</li>
+    <li>每日记录单独保存在配置目录下的 <code>stats.json</code>，不修改 <code>config.json</code> 的结构；文件损坏或读取失败时回退为空记录，保存时先写临时文件再替换。</li>
+    <li>数据校验会剔除非法日期、合并重复日期并累加计数、把负计数归零、过滤未知提醒编号、按固定顺序整理达标要求，最多保留最近400天。</li>
+  </ul>
+  <p>实现要点：核心库新增 <code>DailyRecord</code>、<code>StatsData</code>、<code>StatsSummary</code> 数据模型，以及纯逻辑类 <code>ActivityStats</code> 和文件服务 <code>StatsService</code>。<code>ActivityStats</code> 提供开启项同步、提醒计数、倒计时计数、达标判断、今日摘要、连续天数与数据校验，不依赖界面。主窗口在刷新界面时同步开启项并更新卡片文案与配色，在提醒结束事件中只有自然结束和手动完成才记录并保存，在倒计时结束事件中记录倒计时次数并保存。卡片沿用现有iOS风格：白底圆角20、细分隔线，计数使用护眼蓝、久坐橙、喝水绿、倒计时紫，已打卡徽章为浅绿底深绿字，待打卡为浅灰底灰字。</p>
+  <p>验证：Release构建0个警告0个错误，核心逻辑测试从107项增至141项并全部通过。新增测试覆盖开启项同步、重复同步无变化、未知编号过滤、三项提醒与倒计时分别计数、跨日隔离、部分完成未达标、倒计时不代替提醒、只开启一项时达标、全部关闭不算达标、连续达标与中断、今天未达标保留此前连续天数、完成原因映射、数据校验与400天上限、统计文件保存重载与损坏回退。实机先通过预置今日及前一天、前两天记录验证卡片显示计数2、1、1、2，连续达标3天，徽章为“今日已打卡”，启动同步没有破坏已有计数；再用只开启护眼、间隔1分钟、持续5秒的测试配置实时运行，约59.5秒后提醒浮窗出现并自动点击“完成”，确认 <code>stats.json</code> 记录护眼1次、达标要求只有护眼、其他计数为0，主界面更新为“今日任务全部完成”、徽章“今日已打卡”、计数1、0、0、0与连续达标1天。发布产物为框架依赖单文件 <code>dist\EyeCare.exe</code>，大小300612字节，发布后重跑界面显示自动化验证全部通过。</p>
+</section>
+
+<section id="s19">
+  <h2><span class="num">19</span>自定义倒计时到具体时间（2027年01月01日）</h2>
+  <p>自定义倒计时不再只能填写时长。新建和编辑弹窗在标题、内容之后新增“按时长”与“到具体时间”分段切换：按时长保留原来的时、分、秒填写与1秒到24小时限制；到具体时间可以选择目标日期，再填写目标时、分、秒，目标需要晚于保存时的当前时间，允许跨多天，不设24小时上限。</p>
+  <ul>
+    <li>配置模型 <code>CustomCountdownConfig</code> 新增 <code>CountdownMode</code> 枚举、<code>Mode</code>（默认 <code>Duration</code>，缺少字段的旧配置自动按时长处理）与 <code>TargetTime</code>（本地时间，统一保存为 <code>yyyy-MM-dd HH:mm:ss</code>），并提供解析与格式化方法，兼容小时不补零与省略秒的写法。</li>
+    <li><code>CountdownRuntime</code> 新增 <code>Total</code> 记录本次运行的初始总时长。<code>CountdownEngine</code> 在待开始或重置时按目标时刻减当前时间计算剩余，进度改用 <code>Total</code> 计算；开始、暂停、继续、全局暂停与恢复沿用同一套冻结与顺延规则，重置后按当前时间重新计算；目标已过时 <code>Start</code> 保持待开始不启动，<code>IsExpired</code> 返回真；到具体时间模式结束后不能重新开始。</li>
+    <li><code>SettingsService.NormalizeCountdowns</code> 校验模式与目标时间：有效目标规范为统一格式，非法目标回退为时长模式并清空目标，时长模式清空目标，已过期但仍合法的目标保留并由界面显示为已过期。</li>
+    <li>卡片头部新增目标时间行，按今天、明天、同年月日或跨年格式显示“目标 …”。待开始且目标已过时倒计时区域显示“已过期”，下方显示“目标已过”，状态徽章为“已过期”，主按钮与重置按钮禁用且卡片变淡；进行中、已暂停、已结束沿用原有主题色，到具体时间模式结束后主按钮显示“已结束”并禁用。</li>
+    <li>编辑弹窗回填原模式、日期与目标时分秒；切换模式只切换面板可见性，保留两侧输入。弹窗保存前校验标题非空、日期已选、时分秒范围与目标晚于当前时间。</li>
+  </ul>
+  <p>验证：Release构建0个警告0个错误，核心逻辑测试从141项增至172项并全部通过。新增测试覆盖目标时间格式化与解析、分钟格式与非法输入、旧配置默认时长、待开始剩余随时间变化、开始后结束时刻等于目标、超过24小时目标、暂停与继续顺延、全局暂停冻结与恢复、整点结束只触发一次提示、结束后不能重新开始、过期目标不可启动、重置按当前时间重算、编辑切换模式与清空目标、配置校验规范化与回退以及保留已过期目标。界面自动化脚本 <code>temp\ui_target_test.ps1</code> 对 bin 与发布版各跑一次，25项检查全部通过：新建切换到具体时间模式、目标面板可见、保存后配置为 <code>Mode=1</code> 且目标为规范格式并约在一小时后、卡片显示目标时间与待开始、编辑窗口回填目标模式与目标小时、开始后显示进行中与暂停按钮、过期配置重启后显示已过期与目标已过且主按钮禁用。截图确认弹窗分段切换、日期与时分秒输入、卡片目标行和过期状态排版正常。发布产物为框架依赖单文件 <code>dist\EyeCare.exe</code>，大小306756字节（2027年01月01日22:11:26），发布后重跑同一套界面自动化验证全部通过。</p>
+</section>
+
+<footer>健康提醒EyeCare开发记录 · 2027年01月01日 · 与docs\开发记录.md内容一致</footer>
+</div>
+</body>
+</html>

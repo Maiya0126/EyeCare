@@ -1,0 +1,128 @@
+<Window x:Class="EyeCare.Views.CountdownEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="新建倒计时" Width="390" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        Topmost="True" ShowInTaskbar="False"
+        FontFamily="Segoe UI Variable Display, Segoe UI, Microsoft YaHei UI"
+        TextOptions.TextFormattingMode="Display" UseLayoutRounding="True"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Window.Resources>
+        <Style x:Key="SegmentRadio" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#6B6B70"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="SegmentBg" Background="Transparent" CornerRadius="8" Padding="0,7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="SegmentBg" Property="Background" Value="#FFFFFF"/>
+                                <Setter Property="Foreground" Value="#1C1C1E"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="16">
+        <Border CornerRadius="24" Background="#FFFFFF" Padding="22,20,22,20">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="32" ShadowDepth="8" Direction="270" Opacity="0.22" Color="#000000"/>
+            </Border.Effect>
+            <StackPanel>
+                <Grid Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                    <TextBlock x:Name="HeaderText" Text="新建倒计时" FontSize="18" FontWeight="SemiBold"
+                               Foreground="#1C1C1E" VerticalAlignment="Center"/>
+                    <Button Style="{StaticResource TitleBarButton}" Content="&#xE8BB;"
+                            HorizontalAlignment="Right" Click="Cancel_Click" ToolTip="取消"
+                            Margin="0,0,-6,0"/>
+                </Grid>
+
+                <TextBlock Text="标题" FontSize="13" Foreground="#6B6B70" Margin="2,16,0,6"/>
+                <TextBox x:Name="TitleBox" Style="{StaticResource FormTextBox}" Height="42" MaxLength="40"
+                         TextChanged="Input_Changed" ToolTip="显示在卡片和结束弹窗上的标题，最多 40 个字"/>
+
+                <TextBlock Text="内容（可选）" FontSize="13" Foreground="#6B6B70" Margin="2,14,0,6"/>
+                <TextBox x:Name="ContentBox" Style="{StaticResource FormTextBox}" Height="88" MaxLength="200"
+                         AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" Padding="11,10"
+                         TextChanged="Input_Changed" ToolTip="到点弹窗中显示的说明文字，最多 200 个字"/>
+
+                <TextBlock Text="计时方式" FontSize="13" Foreground="#6B6B70" Margin="2,14,0,6"/>
+                <Border Background="#F2F2F7" CornerRadius="10" Padding="3">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <RadioButton x:Name="ModeDurationButton" Grid.Column="0" GroupName="CountdownMode"
+                                     Content="按时长" Style="{StaticResource SegmentRadio}"
+                                     IsChecked="True" Checked="ModeRadio_Checked"/>
+                        <RadioButton x:Name="ModeTargetButton" Grid.Column="1" GroupName="CountdownMode"
+                                     Content="到具体时间" Style="{StaticResource SegmentRadio}"
+                                     Checked="ModeRadio_Checked"/>
+                    </Grid>
+                </Border>
+
+                <StackPanel x:Name="DurationPanel">
+                    <TextBlock Text="时长" FontSize="13" Foreground="#6B6B70" Margin="2,14,0,6"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox x:Name="HourBox" Style="{StaticResource NumberBox}" Width="64" Height="42"
+                                 FontSize="16" MaxLength="2" TextChanged="Input_Changed" ToolTip="小时，0 到 24"/>
+                        <TextBlock Text="时" FontSize="13.5" Foreground="#6B6B70" VerticalAlignment="Center" Margin="6,0,14,0"/>
+                        <TextBox x:Name="MinuteBox" Style="{StaticResource NumberBox}" Width="64" Height="42"
+                                 FontSize="16" MaxLength="2" TextChanged="Input_Changed" ToolTip="分钟，0 到 59"/>
+                        <TextBlock Text="分" FontSize="13.5" Foreground="#6B6B70" VerticalAlignment="Center" Margin="6,0,14,0"/>
+                        <TextBox x:Name="SecondBox" Style="{StaticResource NumberBox}" Width="64" Height="42"
+                                 FontSize="16" MaxLength="2" TextChanged="Input_Changed" ToolTip="秒，0 到 59"/>
+                        <TextBlock Text="秒" FontSize="13.5" Foreground="#6B6B70" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                    </StackPanel>
+                    <TextBlock Text="最长 24 小时。保存后倒计时会回到待开始状态，需要手动点开始。"
+                               FontSize="12" Foreground="#8E8E93" TextWrapping="Wrap" Margin="2,8,0,0"/>
+                </StackPanel>
+
+                <StackPanel x:Name="TargetPanel" Visibility="Collapsed">
+                    <TextBlock Text="目标日期" FontSize="13" Foreground="#6B6B70" Margin="2,14,0,6"/>
+                    <DatePicker x:Name="TargetDateBox" Height="42" FontSize="13.5"
+                                SelectedDateChanged="TargetInput_Changed"
+                                ToolTip="选择倒计时结束的日期"/>
+                    <TextBlock Text="目标时间" FontSize="13" Foreground="#6B6B70" Margin="2,12,0,6"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox x:Name="TargetHourBox" Style="{StaticResource NumberBox}" Width="64" Height="42"
+                                 FontSize="16" MaxLength="2" TextChanged="Input_Changed" ToolTip="目标小时，0 到 23"/>
+                        <TextBlock Text="时" FontSize="13.5" Foreground="#6B6B70" VerticalAlignment="Center" Margin="6,0,14,0"/>
+                        <TextBox x:Name="TargetMinuteBox" Style="{StaticResource NumberBox}" Width="64" Height="42"
+                                 FontSize="16" MaxLength="2" TextChanged="Input_Changed" ToolTip="目标分钟，0 到 59"/>
+                        <TextBlock Text="分" FontSize="13.5" Foreground="#6B6B70" VerticalAlignment="Center" Margin="6,0,14,0"/>
+                        <TextBox x:Name="TargetSecondBox" Style="{StaticResource NumberBox}" Width="64" Height="42"
+                                 FontSize="16" MaxLength="2" TextChanged="Input_Changed" ToolTip="目标秒，0 到 59"/>
+                        <TextBlock Text="秒" FontSize="13.5" Foreground="#6B6B70" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                    </StackPanel>
+                    <TextBlock Text="选择未来的日期和时间，开始后倒计时到该时刻结束。保存后需要手动点开始。"
+                               FontSize="12" Foreground="#8E8E93" TextWrapping="Wrap" Margin="2,8,0,0"/>
+                </StackPanel>
+
+                <TextBlock x:Name="ErrorText" Foreground="#FF3B30" FontSize="12" Margin="2,10,0,0"
+                           Visibility="Collapsed" TextWrapping="Wrap"/>
+
+                <Grid Margin="0,18,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Style="{StaticResource SoftButton}" Height="44" Padding="22,0" Content="取消"
+                            Click="Cancel_Click"/>
+                    <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Height="44" Content="保存"
+                            Margin="10,0,0,0" Click="Save_Click"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
